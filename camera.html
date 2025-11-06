@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PrettyBox Camera</title>
+<style>
+  body {
+    background-color: #ffe4ec;
+    font-family: 'Arial', sans-serif;
+    color: #444;
+  }
+  header {
+    background: #ffa6c9;
+    padding: 1em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo img {
+    height: 40px;
+  }
+  nav a {
+    margin: 0 1em;
+    color: #6b4c5d;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  .camera-container {
+    background: #ffd9e6;
+    border-radius: 15px;
+    max-width: 500px;
+    margin: 2em auto;
+    padding: 1em;
+    border: 3px solid #ffa6c9;
+    text-align: center;
+    position: relative;
+  }
+  video, canvas {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 12px;
+    background: #222;
+    display: block;
+    margin: 0 auto 1em;
+  }
+  button {
+    background: #ffb3d1;
+    border: none;
+    padding: 0.8em 1.5em;
+    margin: 0.5em;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #ffa6c9;
+  }
+  #timer {
+    position: absolute;
+    top: 1em;
+    right: 1em;
+    background: #ffb3d1;
+    padding: 0.3em 0.7em;
+    border-radius: 25px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="logo.png" alt="PrettyBox Logo" />
+  </div>
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="frame.html">Frame it</a>
+    <a href="membership.html">Membership</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy-police.html">Privacy police</a>
+  </nav>
+</header>
+
+<div class="camera-container">
+  <div id="timer">Timer</div>
+  <video id="camera" autoplay playsinline></video>
+  <canvas id="photo" style="display:none;"></canvas>
+  
+  <div>
+    <button id="startBtn">Start Camera</button>
+    <button id="takeBtn" disabled>Take Photo</button>
+    <button id="retakeBtn" disabled>Retake Photo</button>
+  </div>
+  <div>
+    <button id="filterBtn" disabled>Filter</button>
+  </div>
+</div>
+
+<script>
+  const startBtn = document.getElementById('startBtn');
+  const takeBtn = document.getElementById('takeBtn');
+  const retakeBtn = document.getElementById('retakeBtn');
+  const filterBtn = document.getElementById('filterBtn');
+  const video = document.getElementById('camera');
+  const canvas = document.getElementById('photo');
+  const timerLabel = document.getElementById('timer');
+  let stream;
+
+  // Start the camera
+  startBtn.addEventListener('click', async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+      takeBtn.disabled = false;
+      filterBtn.disabled = false;
+      retakeBtn.disabled = true;
+      startBtn.disabled = true;
+      
+      // Show video, hide canvas
+      video.style.display = 'block';
+      canvas.style.display = 'none';
+    } catch (error) {
+      alert('Error accessing camera: ' + error.message);
+    }
+  });
+
+  // Take photo
+  takeBtn.addEventListener('click', () => {
+    const context = canvas.getContext('2d');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // Show photo canvas and hide video
+    canvas.style.display = 'block';
+    video.style.display = 'none';
+
+    // Manage buttons
+    takeBtn.disabled = true;
+    retakeBtn.disabled = false;
+  });
+
+  // Retake photo
+  retakeBtn.addEventListener('click', () => {
+    // Show video, hide canvas
+    video.style.display = 'block';
+    canvas.style.display = 'none';
+
+    // Reset buttons
+    takeBtn.disabled = false;
+    retakeBtn.disabled = true;
+  });
+
+  // Filter button placeholder (implement filter function if needed)
+  filterBtn.addEventListener('click', () => {
+    alert('Filter functionality belum diimplementasi');
+  });
+</script>
+
+</body>
+</html>
